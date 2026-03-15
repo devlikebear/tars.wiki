@@ -2,7 +2,7 @@
 
 > 대상 독자: 구조를 이해한 뒤 최소 기능을 직접 복제해보고 싶은 개발자
 > 목표 시간: 120분
-> 기준 세션: `analyze-20260310-140305` / `checkpoint-001`
+> 기준 세션: `analyze-20260310-140305` / `checkpoint-011`
 
 ---
 
@@ -10,6 +10,8 @@
 
 - TARS의 최소 골격을 직접 다시 만들면서 각 레이어의 책임을 체감한다.
 - 세션 저장, 프롬프트 조립, tool registry, SSE 스트리밍의 최소 조합을 직접 구현한다.
+- 필요하면 project board/activity/dashboard를 나중에 얹을 확장 지점을 미리 파악한다.
+- 나중에 provider adapter나 host integration 을 붙일 때 경계를 어디에 두어야 하는지 미리 파악한다.
 - 원본 저장소의 어떤 파일이 각 단계의 참고본인지 빠르게 찾을 수 있다.
 
 ---
@@ -139,6 +141,47 @@ CLI -> HTTP chat endpoint -> LLM stub -> optional tool -> transcript save -> str
 - [ ] 최소 버전이 안정화된 뒤에만 확장 레이어를 붙인다.
 - [ ] 원본처럼 프롬프트, 툴, 워크스페이스 상태를 분리해 유지한다.
 
+### Step 5.5. provider adapter 는 마지막에 붙인다
+
+작업 순서:
+
+1. 최소 버전이 안정화된 뒤에만 외부 provider adapter를 추가한다.
+2. OpenAI 호환 API부터 붙일 때는 `internal/llm/openai_compat_client.go`처럼 `/chat/completions` 하나만 지원하는 얇은 adapter부터 만든다.
+3. Anthropic, Gemini Native, Codex 같은 특수 provider는 공통 client에 if 문을 늘리기보다 별도 구현체로 분리한다.
+
+참고 파일:
+
+- `internal/llm/openai_compat_client.go`
+- `internal/llm/anthropic.go`
+- `internal/llm/gemini_native.go`
+- `internal/llm/openai_codex_client.go`
+
+확인 포인트:
+
+- [ ] provider별 wire format 차이를 하나의 giant switch 로 뭉개지 않았다.
+- [ ] OAuth refresh 같은 특수 lifecycle 은 일반 token resolver 와 분리했다.
+
+### Step 6. 프로젝트 운영 레이어를 별도 확장으로 붙인다
+
+작업 순서:
+
+1. `internal/project/kanban.go`와 `internal/project/activity.go`를 참고해 task board와 activity log를 문서로 저장한다.
+2. `internal/project/task_report.go`처럼 worker 결과를 고정 포맷으로 파싱한다.
+3. 읽기 전용 운영 화면이 필요하면 `internal/tarsserver/dashboard.go`처럼 서버 렌더링 HTML + SSE refresh 구조를 붙인다.
+
+참고 파일:
+
+- `internal/project/kanban.go`
+- `internal/project/activity.go`
+- `internal/project/task_report.go`
+- `internal/tarsserver/dashboard.go`
+
+확인 포인트:
+
+- [ ] board/status를 자유 문자열로 두지 않고 canonical 값으로 제한한다.
+- [ ] worker 결과를 사람이 읽는 문장 대신 고정 필드 계약으로 저장한다.
+- [ ] 운영 UI는 API 전체를 새로 만들기보다 기존 문서를 읽는 얇은 화면이어도 충분한지 검토한다.
+
 ---
 
 ## 자가검증 체크리스트
@@ -155,3 +198,5 @@ CLI -> HTTP chat endpoint -> LLM stub -> optional tool -> transcript save -> str
 1. `internal/usage/tracker.go`를 참고해 토큰 사용량 기록을 추가한다.
 2. `internal/tarsclient/app_model.go`를 참고해 TUI 버전을 별도 실험 프로젝트로 만들어 본다.
 3. `internal/browser/service.go`를 참고해 브라우저 자동화 진입점을 최소 1개 붙여 본다.
+4. `internal/project/project_runner.go`를 참고해 "문서 기반 PM loop"를 별도 실험 기능으로 붙여 본다.
+5. `internal/browserrelay/server.go`와 `cmd/tars/service_main.go`를 참고해 host integration adapter를 별도 패키지로 실험해 본다.
