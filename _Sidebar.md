@@ -19,5 +19,7 @@
 - [[호스트 서비스와 외부 경계|module-external-integrations]]
 - [[프로젝트 오토파일럿과 대시보드|module-project-autopilot-dashboard]]
 - [[Project Swarm Dogfooding|module-project-swarm-dogfooding]]
+- [[Semantic Memory|module-semantic-memory]]
 - [[서버와 채팅 파이프라인|module-server-chat-pipeline]]
+- [[Skill Hub 배포|module-skillhub-distribution]]
 - [[워크스페이스와 영속 데이터|module-workspace-data]]
