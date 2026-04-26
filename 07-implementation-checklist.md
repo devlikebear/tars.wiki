@@ -29,5 +29,5 @@
 - [x] `git diff --check`
 - [x] stale token scan: `MYCLAW`, `localhost:8080`, `knowledge base`, `internal/server`
 - [ ] source-analyzer summary/search-index generation
-- [ ] wiki dry-run
-- [ ] wiki publish
+- [x] wiki dry-run
+- [x] wiki publish
